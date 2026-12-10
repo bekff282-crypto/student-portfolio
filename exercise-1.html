@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Задания — Портфолио</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    /* Поиск и фильтрация по разделам */
+    .task-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .task-search-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .task-search {
+      flex: 1 1 280px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      transition: border-color var(--t);
+    }
+
+    .task-search:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .task-search-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .filter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: 500 0.85rem inherit;
+      cursor: pointer;
+      transition: border-color var(--t), background-color var(--t), color var(--t);
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .empty-tasks-msg {
+      margin: 24px 0 48px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .details-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    details.task-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: border-color var(--t);
+    }
+
+    details.task-item[open] {
+      border-color: var(--accent);
+    }
+
+    summary.task-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      font-weight: 500;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+
+    summary.task-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary.task-summary::after {
+      content: "+";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details.task-item[open] summary.task-summary::after {
+      content: "−";
+    }
+
+    .task-content {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .task-note {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .task-content h4 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin: 16px 0 8px;
+      color: var(--text);
+    }
+
+    .task-content p,
+    .task-content ul,
+    .task-content ol {
+      font-size: 0.93rem;
+      margin-bottom: 12px;
+      padding-left: 20px;
+    }
+
+    .task-content p {
+      padding-left: 0;
+      color: var(--text);
+    }
+
+    .task-content li {
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .task-content li strong {
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+      background: var(--tag);
+      color: var(--text);
+    }
+
+    td {
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .visual-box {
+      margin: 14px 0;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .visual-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .scheme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .scheme-node {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .scheme-node strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .callout {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      font-size: 0.88rem;
+      color: var(--text);
+      margin: 12px 0;
+    }
+
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <!-- Шапка и навигация -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="home-1.html" class="brand" id="brandLogo">Т.М.</a>
+
+      <nav class="nav" id="mainNav" aria-label="Основная навигация">
+        <a href="index.html" class="nav-link">Главная</a>
+        <a href="exercise-1.html" class="nav-link active">Word 2010</a>
+        <a href="blender-3D.html" class="nav-link">Blender-3D</a>
+        <a href="figma-1.html" class="nav-link">Figma</a>
+        <a href="uxui-1.html" class="nav-link">UX/UI/Html/CSS</a>
+        <a href="baza-1.html" class="nav-link">База данных</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Переключить тему">
+          Тема
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Приветственный блок страницы заданий и навигация по разделам -->
+    <section class="hero container">
+      <div class="hero-content">
+        <h1 class="author-name">Выполненные задания</h1>
+        <p class="author-role">Систематизированные материалы, таблицы, схемы и алгоритмы за первые две недели обучения</p>
+        <p class="body-text">
+          Выберите тематический раздел и нажмите на интересующую работу, чтобы раскрыть её содержимое.
+        </p>
+
+        <div class="quick-nav" aria-label="Навигация по тематическим разделам">
+          <a href="#safety" class="btn btn-primary">Техника безопасности и охрана труда</a>
+          <a href="#hardware" class="btn btn-secondary">Компьютерное оборудование и периферия</a>
+          <a href="#os" class="btn btn-secondary">Операционные системы и ПО</a>
+          <a href="#security" class="btn btn-secondary">Информационная безопасность</a>
+          <a href="home-1.html" class="btn btn-secondary">← На главную</a>
+        </div>
+
+        <!-- Поиск и фильтрация по заданиям -->
+        <div class="task-controls">
+          <div class="task-search-wrap">
+            <input
+              type="search"
+              id="taskSearch"
+              class="task-search"
+              placeholder="Поиск по заданиям (например: картридж, BIOS, RAM, 3-2-1, антивирус)..."
+              aria-label="Поиск по выполненным заданиям"
+            />
+            <span id="taskSearchCount" class="task-search-count"></span>
+          </div>
+
+          <div class="filter-buttons" id="taskSectionFilters" aria-label="Фильтрация по разделам">
+            <button type="button" class="filter-btn active" data-section="all">Все разделы</button>
+            <button type="button" class="filter-btn" data-section="safety">Безопасность и охрана труда</button>
+            <button type="button" class="filter-btn" data-section="hardware">Оборудование и периферия</button>
+            <button type="button" class="filter-btn" data-section="os">ОС и ПО</button>
+            <button type="button" class="filter-btn" data-section="security">Информационная безопасность</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         РАЗДЕЛ 1: Техника безопасности и охрана труда
+         ========================================================= -->
+    <section id="safety" class="section container">
+      <div class="section-grid">
+        <div class="section-label">
+          <h2>Техника безопасности и охрана труда</h2>
+        </div>
+
+        <div class="section-body">
+          <p class="task-note">
+            Анализ организации рабочего места, требования электробезопасности, правила эксплуатации периферийных устройств и порядок действий при аварийных ситуациях.
+          </p>
+
+          <div class="details-list">
+            <details class="task-item">
+              <summary class="task-summary">Анализ рабочего места пользователя и соответствие требованиям техники безопасности</summary>
+              <div class="task-content">
+                <p class="task-note">Оценка фактического состояния учебного рабочего места по ключевым критериям безопасности и эргономики.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Параметр проверки</th>
+                        <th>Результат осмотра</th>
+                        <th>Статус</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Посадка и высота мебели</td>
+                        <td>Предплечья расположены параллельно столу, стопы устойчиво стоят на полу</td>
+                        <td><span class="badge-ok">Соответствует</span></td>
+                      </tr>
+                      <tr>
+                        <td>Освещение и отсутствие бликов</td>
+                        <td>Освещение равномерное, на экране монитора отсутствуют прямые световые блики</td>
+                        <td><span class="badge-ok">Соответствует</span></td>
+                      </tr>
+                      <tr>
+                        <td>Укладка кабелей</td>
+                        <td>Соединительные и сетевые провода уложены аккуратно, не мешают ногам и не натянуты</td>
+                        <td><span class="badge-ok">Соответствует</span></td>
+                      </tr>
+                      <tr>
+                        <td>Охлаждение и чистота поверхности</td>
+                        <td>Вентиляционные решётки системного блока не перекрыты, жидкости на столе отсутствуют</td>
+                        <td><span class="badge-ok">Соответствует</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Основные требования электробезопасности при эксплуатации периферийных устройств</summary>
+              <div class="task-content">
+                <p class="task-note">Свод правил подключения, эксплуатации и отключения электрических устройств на рабочем месте.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Направление</th>
+                        <th>Обязательное требование</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Электропитание и заземление</td>
+                        <td>Подключать технику к исправным розеткам с заземлением через сетевой фильтр с защитой</td>
+                      </tr>
+                      <tr>
+                        <td>Целостность кабелей</td>
+                        <td>Запрещено использовать шнуры с повреждённой изоляцией, перегибами или неисправными вилками</td>
+                      </tr>
+                      <tr>
+                        <td>Защита от влаги</td>
+                        <td>Не работать с оборудованием мокрыми руками и не размещать рядом открытые ёмкости с водой</td>
+                      </tr>
+                      <tr>
+                        <td>Безопасное отключение</td>
+                        <td>Извлекать вилку только за корпус, а перед чисткой или заменой деталей полностью обесточивать прибор</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Типичные нарушения правил эксплуатации клавиатуры и мыши и способы их устранения</summary>
+              <div class="task-content">
+                <p class="task-note">Анализ распространённых ошибок при работе с устройствами ввода и меры по их предотвращению.</p>
+                <ul>
+                  <li><strong>Неестественный изгиб запястья:</strong> вызывает усталость и перенапряжение кисти. <em>Решение:</em> выровнять высоту стула, держать предплечья на уровне клавиатуры и при необходимости использовать опору под запястье.</li>
+                  <li><strong>Сильные удары по клавишам и кнопкам мыши:</strong> приводят к быстрому износу механизмов. <em>Решение:</em> нажимать клавиши плавно, отрегулировать чувствительность сенсора (DPI).</li>
+                  <li><strong>Загрязнение крошками, пылью и влагой:</strong> вызывает залипание клавиш и сбои оптического сенсора. <em>Решение:</em> не принимать пищу за компьютером, регулярно протирать корпус и продувать зазоры.</li>
+                  <li><strong>Натяжение и перегиб кабеля:</strong> приводит к обрыву контактов у основания штекера. <em>Решение:</em> оставить свободный запас кабеля на столе без перегибов.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Требования к организации рабочего места при длительной работе за монитором</summary>
+              <div class="task-content">
+                <p class="task-note">Визуальная памятка по параметрам безопасной длительной работы за дисплеем.</p>
+                <div class="visual-box">
+                  <div class="scheme-grid">
+                    <div class="scheme-node">
+                      <strong>Расстояние до глаз</strong>
+                      50–70 см (примерно длина вытянутой руки)
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Высота и наклон</strong>
+                      Верхний край экрана на уровне глаз, лёгкий наклон назад 10–20°
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Перерывы и гимнастика</strong>
+                      Перерыв 5–10 минут каждый час и перевод взгляда вдаль каждые 20 минут
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Параметры изображения</strong>
+                      Комфортная яркость, отсутствие мерцания и резких бликов от ламп или окна
+                    </div>
+                  </div>
+                  <div class="visual-caption">Схема эргономических требований при работе за монитором</div>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Инструкция по безопасной замене картриджа принтера</summary>
+              <div class="task-content">
+                <p class="task-note">Поэтапный порядок действий при обслуживании лазерного или струйного принтера.</p>
+                <ol>
+                  <li><strong>Завершите печать и выключите принтер</strong>, дав остыть внутренним элементам (термоблоку).</li>
+                  <li><strong>Застелите рабочую поверхность бумагой</strong> и при работе с тонер-картриджем наденьте защитные перчатки.</li>
+                  <li><strong>Откройте сервисную крышку</strong> и плавно извлеките отработанный картридж по направляющим.</li>
+                  <li><strong>Не касайтесь светочувствительного фотобарабана и чипов</strong> руками и не держите барабан на ярком свету.</li>
+                  <li><strong>Освободите новый картридж от защитных пломб/лент</strong> и аккуратно распределите тонер лёгким покачиванием (если предусмотрено инструкцией).</li>
+                  <li><strong>Установите картридж до фиксации</strong>, закройте крышку, включите устройство и напечатайте тестовую страницу.</li>
+                </ol>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Сравнительная характеристика требований безопасности при работе со сканером и МФУ</summary>
+              <div class="task-content">
+                <p class="task-note">Различия в правилах безопасной эксплуатации между отдельным сканером и многофункциональным устройством.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Параметр сравнения</th>
+                        <th>Сканер</th>
+                        <th>Многофункциональное устройство (МФУ)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Тепловое воздействие</td>
+                        <td>Нагревательных узлов нет</td>
+                        <td>Присутствует узел термозакрепления с высокой температурой</td>
+                      </tr>
+                      <tr>
+                        <td>Расходные материалы</td>
+                        <td>Не требуются</td>
+                        <td>Используются тонер или чернила; требуется аккуратность при замене</td>
+                      </tr>
+                      <tr>
+                        <td>Механические узлы</td>
+                        <td>Движущаяся каретка подсветки под стеклом</td>
+                        <td>Каретка сканера + тракт подачи бумаги и прижимные ролики</td>
+                      </tr>
+                      <tr>
+                        <td>Правила безопасности</td>
+                        <td>Не смотреть прямо на лампу сканера при открытой крышке; не давить на стекло</td>
+                        <td>Дополнительно: не выдёргивать замятую бумагу рывком и не перекрывать вентиляцию</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Памятка по безопасной работе с наушниками и гарнитурой</summary>
+              <div class="task-content">
+                <p class="task-note">Правила защиты слуха и продления срока службы аудиогарнитуры.</p>
+                <ul>
+                  <li><strong>Безопасный уровень громкости:</strong> не превышайте 60% от максимальной громкости устройства.</li>
+                  <li><strong>Регулярные перерывы:</strong> снимайте наушники на 5–10 минут после каждого часа непрерывного прослушивания.</li>
+                  <li><strong>Гигиена использования:</strong> регулярно очищайте амбушюры и сменные насадки; не передавайте внутриканальные наушники без дезинфекции.</li>
+                  <li><strong>Аккуратное обращение с проводом:</strong> не дёргайте за кабель при отключении, держитесь за корпус штекера.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Правила безопасного использования внешних накопителей информации</summary>
+              <div class="task-content">
+                <p class="task-note">Рекомендации по защите данных и электроники USB-флешек и внешних дисков.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Аспект работы</th>
+                        <th>Правило безопасности</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Завершение работы</td>
+                        <td>Всегда использовать «Безопасное извлечение устройства» после окончания записи файлов</td>
+                      </tr>
+                      <tr>
+                        <td>Механическая защита</td>
+                        <td>Оберегать внешние диски от ударов и падений, закрывать разъёмы защитным колпачком</td>
+                      </tr>
+                      <tr>
+                        <td>Антивирусный контроль</td>
+                        <td>Проверять накопитель антивирусной программой перед открытием файлов с чужих ПК</td>
+                      </tr>
+                      <tr>
+                        <td>Сохранность данных</td>
+                        <td>Не хранить важные проекты в единственном экземпляре только на флешке</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Алгоритм действий при обнаружении повреждения сетевого кабеля или разъема</summary>
+              <div class="task-content">
+                <p class="task-note">Пошаговая реакция при выявлении механического дефекта кабеля или порта.</p>
+                <ol>
+                  <li><strong>Немедленно прекратите использование</strong> повреждённого кабеля или порта.</li>
+                  <li><strong>Оцените характер дефекта:</strong> повреждён сам патч-корд/шнур или сломан разъём на системном блоке/коммутаторе.</li>
+                  <li><strong>Замените неисправный кабель</strong> на целый кабель подходящего стандарта без скруток и оголённых жил.</li>
+                  <li><strong>При поломке гнезда на оборудовании</strong> не вставляйте коннектор с усилием, переключитесь в свободный исправный порт и сообщите специалисту.</li>
+                  <li><strong>Проверьте стабильность связи</strong> и убедитесь, что провод проложен свободно без натяжения.</li>
+                </ol>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Алгоритм действий при возникновении аварийной ситуации при работе с периферийным устройством</summary>
+              <div class="task-content">
+                <p class="task-note">Порядок действий при появлении дыма, искр, запаха гари или попадании жидкости.</p>
+                <ol>
+                  <li><strong>Прекратите работу</strong> и отойдите на безопасное расстояние при признаках возгорания или искрения.</li>
+                  <li><strong>Обесточьте технику:</strong> выключите питание устройства и отключите сетевой фильтр/автомат (если доступ безопасен и нет контакта с водой).</li>
+                  <li><strong>При пролитии жидкости</strong> не пытайтесь включать устройство для проверки — сразу отключите питание.</li>
+                  <li><strong>Уведомите преподавателя или ответственного специалиста</strong> о происшествии.</li>
+                  <li><strong>Не подключайте неисправное устройство повторно</strong> до проведения диагностики и ремонта.</li>
+                </ol>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Обобщенная памятка по технике безопасности при работе с основными периферийными устройствами</summary>
+              <div class="task-content">
+                <p class="task-note">Универсальный чек-лист безопасной повседневной работы за компьютером.</p>
+                <ul>
+                  <li><strong>До начала работы:</strong> проверьте исправность кабелей, чистоту рабочего места и правильную посадку.</li>
+                  <li><strong>В процессе работы:</strong> соблюдайте режим отдыха для глаз и слуха, не перегружайте порты и не оставляйте напитки рядом с техникой.</li>
+                  <li><strong>При завершении и обслуживании:</strong> корректно завершайте программы, безопасно извлекайте носители и отключайте питание перед чисткой.</li>
+                  <li><strong>При сбоях и авариях:</strong> не вскрывайте устройства под напряжением, сразу обесточивайте проблемный узел и сообщайте специалисту.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         РАЗДЕЛ 2: Компьютерное оборудование и периферийные устройства
+         ========================================================= -->
+    <section id="hardware" class="section container">
+      <div class="section-grid">
+        <div class="section-label">
+          <h2>Компьютерное оборудование и периферия</h2>
+        </div>
+
+        <div class="section-body">
+          <p class="task-note">
+            Архитектура ПК, системная плата, характеристики процессоров и ОЗУ, подбор конфигураций под разные задачи, диагностика и обслуживание оборудования.
+          </p>
+
+          <div class="details-list">
+            <details class="task-item">
+              <summary class="task-summary">Внутренние и внешние устройства персонального компьютера и их назначение</summary>
+              <div class="task-content">
+                <p class="task-note">Классификация ключевых компонентов вычислительной системы по расположению и функциям.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Категория</th>
+                        <th>Устройство</th>
+                        <th>Основное назначение</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Внутреннее</td>
+                        <td>Системная плата</td>
+                        <td>Объединяет все узлы ПК и обеспечивает обмен данными между ними</td>
+                      </tr>
+                      <tr>
+                        <td>Внутреннее</td>
+                        <td>Центральный процессор (CPU)</td>
+                        <td>Обрабатывает данные, выполняет инструкции программ и управляет вычислениями</td>
+                      </tr>
+                      <tr>
+                        <td>Внутреннее</td>
+                        <td>Оперативная память (RAM)</td>
+                        <td>Временное энергозависимое хранение данных активных процессов</td>
+                      </tr>
+                      <tr>
+                        <td>Внутреннее</td>
+                        <td>Накопитель (SSD / HDD)</td>
+                        <td>Долговременное хранение ОС, прикладного ПО и пользовательских файлов</td>
+                      </tr>
+                      <tr>
+                        <td>Внутреннее</td>
+                        <td>Видеокарта (GPU) и блок питания (PSU)</td>
+                        <td>Обработка и вывод графики; преобразование и подача стабильного питания компонентам</td>
+                      </tr>
+                      <tr>
+                        <td>Внешнее</td>
+                        <td>Монитор, клавиатура, мышь</td>
+                        <td>Отображение информации и ввод команд/текста пользователем</td>
+                      </tr>
+                      <tr>
+                        <td>Внешнее</td>
+                        <td>Принтер, сканер, МФУ, гарнитура</td>
+                        <td>Печать и сканирование документов, воспроизведение и запись звука</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Схема системной платы с обозначением основных компонентов и интерфейсов</summary>
+              <div class="task-content">
+                <p class="task-note">Расположение и назначение основных функциональных зон материнской платы.</p>
+                <div class="visual-box">
+                  <div class="scheme-grid">
+                    <div class="scheme-node">
+                      <strong>Процессорный сокет и VRM</strong>
+                      Разъём для установки CPU и цепи питания процессора
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Слоты ОЗУ (DIMM)</strong>
+                      Разъёмы для установки модулей оперативной памяти (двухканальный режим)
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Слоты PCI Express</strong>
+                      PCIe x16 для видеокарты и PCIe x1/x4 для карт расширения
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Интерфейсы накопителей</strong>
+                      Разъёмы M.2 (NVMe/SATA) и порты SATA для дисков
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Чипсет и микросхема BIOS/UEFI</strong>
+                      Управление периферийными линиями и микропрограмма загрузки
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Задняя панель разъёмов (I/O)</strong>
+                      USB, HDMI/DisplayPort, сетевой порт RJ-45, аудиовыходы
+                    </div>
+                  </div>
+                  <div class="visual-caption">Структурная схема основных компонентов и интерфейсов системной платы</div>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Сравнительная характеристика основных параметров современных центральных процессоров</summary>
+              <div class="task-content">
+                <p class="task-note">Ключевые характеристики CPU, влияющие на скорость работы и выбор охлаждения.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Параметр</th>
+                        <th>Описание</th>
+                        <th>Практическое значение</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Количество ядер и потоков</td>
+                        <td>Физические вычислительные ядра и логические потоки (SMT/HT)</td>
+                        <td>Определяет скорость многозадачности, рендеринга, сборки проектов</td>
+                      </tr>
+                      <tr>
+                        <td>Тактовая частота (ГГц)</td>
+                        <td>Базовая частота и максимальная частота в режиме Boost</td>
+                        <td>Влияет на быстродействие в однопоточных приложениях и интерфейсе</td>
+                      </tr>
+                      <tr>
+                        <td>Кэш-память (L1/L2/L3)</td>
+                        <td>Высокоскоростная буферная память внутри кристалла CPU</td>
+                        <td>Сокращает время обращения процессора к часто используемым данным</td>
+                      </tr>
+                      <tr>
+                        <td>Теплопакет (TDP, Вт)</td>
+                        <td>Расчётное тепловыделение под нагрузкой</td>
+                        <td>Определяет выбор кулера и требования к подсистеме питания платы</td>
+                      </tr>
+                      <tr>
+                        <td>Сокет и встроенная графика</td>
+                        <td>Тип разъёма платформы и наличие интегрированного видеоядра</td>
+                        <td>Совместимость с материнской платой и работа без дискретной видеокарты</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Основные характеристики модулей оперативной памяти</summary>
+              <div class="task-content">
+                <p class="task-note">Параметры модулей RAM, учитываемые при сборке и модернизации ПК.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Характеристика</th>
+                        <th>Значение и влияние на систему</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Объём (8 / 16 / 32 / 64 ГБ)</td>
+                        <td>Определяет, сколько приложений и данных могут одновременно находиться в быстрой памяти</td>
+                      </tr>
+                      <tr>
+                        <td>Стандарт (DDR4 / DDR5)</td>
+                        <td>Поколение памяти; модули разных поколений имеют разный ключ и не взаимозаменяемы</td>
+                      </tr>
+                      <tr>
+                        <td>Частота (МГц / МТ/с)</td>
+                        <td>Скорость передачи данных между ОЗУ и контроллером памяти процессора</td>
+                      </tr>
+                      <tr>
+                        <td>Тайминги (CL)</td>
+                        <td>Задержки доступа к ячейкам памяти; меньшие значения обеспечивают более быстрый отклик</td>
+                      </tr>
+                      <tr>
+                        <td>Режим работы (Dual-Channel)</td>
+                        <td>Установка двух одинаковых модулей удваивает ширину шины обмена данными</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Комплекты ПК для трёх категорий пользователей (студент, бухгалтер, веб-разработчик)</summary>
+              <div class="task-content">
+                <p class="task-note">Подбор сбалансированных конфигураций оборудования и ПО под конкретные сценарии работы.</p>
+
+                <h4>1. Компьютер для студента (учёба, документы, браузер, мультимедиа)</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Компонент</th>
+                        <th>Рекомендуемая конфигурация</th>
+                        <th>Обоснование</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Процессор и видеокарта</td>
+                        <td>AMD Ryzen 5 5600G + видеокарта GeForce GTX 1660 Ti</td>
+                        <td>Хороший запас производительности для учебных программ, графики и мультимедиа</td>
+                      </tr>
+                      <tr>
+                        <td>ОЗУ и накопитель</td>
+                        <td>16 ГБ (2×8 ГБ) + SSD 1 ТБ</td>
+                        <td>Комфортная многозадачность, быстрая загрузка ОС и достаточно места для проектов</td>
+                      </tr>
+                      <tr>
+                        <td>Питание и корпус</td>
+                        <td>Блок питания 450–550 Вт, продуваемый корпус с вентилятором</td>
+                        <td>Стабильное питание и нормальный температурный режим</td>
+                      </tr>
+                      <tr>
+                        <td>Монитор, периферия, ПО</td>
+                        <td>24" Full HD IPS, клавиатура, мышь, гарнитура/веб-камера; лицензионная ОС, офисный пакет, антивирус</td>
+                        <td>Удобная работа с текстами, таблицами и дистанционными занятиями</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>2. Компьютер для бухгалтера (таблицы, учётные системы, базы данных, многооконность)</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Компонент</th>
+                        <th>Рекомендуемая конфигурация</th>
+                        <th>Обоснование</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Процессор и графика</td>
+                        <td>Intel Core i5-12400 со встроенной графикой</td>
+                        <td>Высокая скорость в офисных и учётных задачах без переплаты за дискретную видеокарту</td>
+                      </tr>
+                      <tr>
+                        <td>ОЗУ и накопитель</td>
+                        <td>32 ГБ (2×16 ГБ) + SSD NVMe 1 ТБ</td>
+                        <td>Плавная работа с большими таблицами, базами и множеством открытых окон</td>
+                      </tr>
+                      <tr>
+                        <td>Монитор и защита питания</td>
+                        <td>24–27" Full HD/QHD (желательно 2 монитора), ИБП и внешний диск для резервных копий</td>
+                        <td>Удобное сопоставление документов и защита от перебоев электросети</td>
+                      </tr>
+                      <tr>
+                        <td>Периферия и ПО</td>
+                        <td>Полноразмерная клавиатура, эргономичная мышь, гарнитура; лицензионная ОС, офис, бухгалтерское ПО, антивирус</td>
+                        <td>Удобный ввод числовых данных и соответствие требованиям безопасности</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>3. Компьютер для веб-разработчика (код, локальные серверы, 3D/графика, множество вкладок)</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Компонент</th>
+                        <th>Рекомендуемая конфигурация</th>
+                        <th>Обоснование</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Процессор и видеокарта</td>
+                        <td>AMD Ryzen 7 7700 / Intel Core i7 + NVIDIA GeForce RTX 3060 Ti</td>
+                        <td>Быстрая сборка проектов, многопоточность и комфортная работа в Blender/графических редакторах</td>
+                      </tr>
+                      <tr>
+                        <td>ОЗУ и накопитель</td>
+                        <td>32–64 ГБ DDR5 + SSD NVMe 1–2 ТБ</td>
+                        <td>Одновременный запуск IDE, браузеров, локальных серверов и контейнеров</td>
+                      </tr>
+                      <tr>
+                        <td>Питание и охлаждение</td>
+                        <td>Блок питания 600–700 Вт, эффективный башенный кулер, корпус с хорошим воздушным потоком</td>
+                        <td>Надёжная работа под продолжительной нагрузкой</td>
+                      </tr>
+                      <tr>
+                        <td>Монитор, периферия, ПО</td>
+                        <td>27" QHD IPS (или два экрана), удобная клавиатура и точная мышь; ОС, VS Code, Git, браузеры</td>
+                        <td>Большое рабочее пространство для кода и предпросмотра вёрстки</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Подбор комплектующих ПК, проверка совместимости и расчёт бюджета</summary>
+              <div class="task-content">
+                <p class="task-note">Проект сборки компьютера для учёбы, веб-дизайна, 3D-моделирования и игр с расчётом ориентировочной стоимости.</p>
+
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Компонент</th>
+                        <th>Выбранная модель / характеристики</th>
+                        <th>Назначение</th>
+                        <th>Стоимость</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Процессор</td>
+                        <td>AMD Ryzen 5 5600</td>
+                        <td>Выполнение вычислений и обработка данных</td>
+                        <td>60 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Материнская плата</td>
+                        <td>MSI B550M PRO-VDH</td>
+                        <td>Объединение компонентов системы (сокет AM4, DDR4, M.2)</td>
+                        <td>65 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Оперативная память</td>
+                        <td>DDR4 16 ГБ (2 × 8 ГБ)</td>
+                        <td>Быстрое временное хранение данных активных программ (Dual-Channel)</td>
+                        <td>60 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Накопитель</td>
+                        <td>SSD NVMe 1 ТБ</td>
+                        <td>Быстрая загрузка ОС, программ и хранение проектов</td>
+                        <td>40 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Видеокарта</td>
+                        <td>GeForce RTX 4060, 8 ГБ</td>
+                        <td>Обработка графики, 3D-сцены и современные игры</td>
+                        <td>350 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Блок питания</td>
+                        <td>650 Вт</td>
+                        <td>Стабильное электропитание всех узлов с запасом</td>
+                        <td>35 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Корпус</td>
+                        <td>Корпус с 3–4 вентиляторами (Zalman N4 / аналог)</td>
+                        <td>Защита компонентов и сквозная вентиляция</td>
+                        <td>35 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Кулер CPU</td>
+                        <td>Башенный кулер на 4 тепловые трубки (ID-COOLING SE-224-XTS)</td>
+                        <td>Эффективный отвод тепла от процессора</td>
+                        <td>12 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Монитор</td>
+                        <td>24" IPS Full HD</td>
+                        <td>Вывод изображения с хорошей цветопередачей</td>
+                        <td>50 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Клавиатура и мышь</td>
+                        <td>Комплект клавиатура + мышь</td>
+                        <td>Ввод текста и управление интерфейсом</td>
+                        <td>20 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <td>Кабели и аксессуары</td>
+                        <td>Сетевой фильтр, кабели питания/HDMI/DP, термопаста</td>
+                        <td>Подключение к сети, монитору и монтаж кулера</td>
+                        <td>17 000 ₸</td>
+                      </tr>
+                      <tr>
+                        <th colspan="3">Итоговый бюджет сборки</th>
+                        <th>744 000 ₸</th>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Проверка совместимости и устранение типовых проблем при сборке</h4>
+                <ul>
+                  <li><strong>Совместимость:</strong> сокет AM4 процессора Ryzen 5 5600 соответствует плате MSI B550M PRO-VDH; поддерживается память DDR4, слот M.2 для NVMe SSD и PCIe x16 для RTX 4060; так как процессор без встроенной графики, монитор подключается напрямую к видеокарте.</li>
+                  <li><strong>Необходимые кабели:</strong> сетевой кабель питания 220 В, внутренние кабели блока питания (24-pin ATX, 8-pin CPU, PCIe для GPU), HDMI/DisplayPort, Ethernet RJ-45 и USB для периферии (для M.2 NVMe отдельный кабель не нужен).</li>
+                  <li><strong>Если ПК не включается или нет изображения:</strong> проверить тумблер на БП, плотность посадки кабелей 24-pin/CPU/GPU и подключение монитора именно к разъёму видеокарты.</li>
+                  <li><strong>Если не определяется ОЗУ/SSD или греется CPU:</strong> переставить планки памяти в рекомендованные слоты, проверить фиксацию M.2, установку кулера, термопасту и подключение вентилятора к <code>CPU_FAN</code>.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Практическая диагностика реального ПК и тестирование устройств ввода (Key-Test)</summary>
+              <div class="task-content">
+                <p class="task-note">Результаты аппаратно-программной диагностики рабочей станции и проверки клавиатуры и мыши.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Узел / компонент</th>
+                        <th>Данные диагностики</th>
+                        <th>Вывод и рекомендации по обслуживанию</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>CPU: Intel Core i5-9500F</td>
+                        <td>3.00 ГГц, 6 ядер / 6 потоков, x64 (без встроенного видеоядра)</td>
+                        <td>Требует дискретной видеокарты; при перегреве — чистка кулера и замена термопасты</td>
+                      </tr>
+                      <tr>
+                        <td>Плата: Gigabyte H310M S2H 2.0</td>
+                        <td>Чипсет Intel H310, BIOS F12 (13.08.2019), режим UEFI</td>
+                        <td>При сбросе даты/настроек заменить батарейку CR2032</td>
+                      </tr>
+                      <tr>
+                        <td>ОЗУ (RAM)</td>
+                        <td>Установлено 4,00 ГБ (доступно 1,11 ГБ), файл подкачки 12,0 ГБ на диске D:</td>
+                        <td>4 ГБ недостаточно для комфортной работы в Windows 10 — рекомендуется апгрейд до 8–16 ГБ</td>
+                      </tr>
+                      <tr>
+                        <td>GPU: NVIDIA Quadro P620</td>
+                        <td>2 ГБ GDDR5 (1976 МБ VRAM), драйвер 31.0.15.3770 (WHQL), DirectX 12</td>
+                        <td>Подходит для графических и 3D-задач; при сбоях драйвера — чистая переустановка (DDU)</td>
+                      </tr>
+                      <tr>
+                        <td>SSD: PLEXTOR PX-256M9PeG</td>
+                        <td>~256 ГБ, интерфейс NVMe PCIe, системный диск</td>
+                        <td>Обеспечивает быструю загрузку; контролировать состояние через CrystalDiskInfo</td>
+                      </tr>
+                      <tr>
+                        <td>Монитор и звук: DELL U2419H</td>
+                        <td>HDMI / DisplayPort, NVIDIA High Definition Audio</td>
+                        <td>При отсутствии сигнала/звука проверить кабель и устройство вывода по умолчанию</td>
+                      </tr>
+                      <tr>
+                        <td>ОС: Windows 10 Корпоративная LTSC</td>
+                        <td>Версия 10.0.17763 (64-bit)</td>
+                        <td>Стабильная редакция без лишних приложений; при ошибках файлов — <code>sfc /scannow</code> и <code>chkdsk</code></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="callout">
+                  <strong>Результаты тестирования клавиатуры и мыши в Key-Test:</strong><br />
+                  1. Все клавиши клавиатуры срабатывают корректно.<br />
+                  2. Поддерживается одновременное нажатие 4 клавиш.<br />
+                  3. У компьютерной мыши отсутствует задержка при нажатии кнопок.
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Диагностика накопителей, периферии и профилактическое обслуживание ПК</summary>
+              <div class="task-content">
+                <p class="task-note">Сводные алгоритмы проверки состояния дисков, устройств ввода/вывода, аудио, веб-камер и проведения профилактики.</p>
+
+                <h4>Диагностика накопителя информации (SSD / HDD)</h4>
+                <ol>
+                  <li>Создать резервную копию важных файлов перед проверкой.</li>
+                  <li>Проверить видимость раздела и наличие свободного места (не менее 10–15%).</li>
+                  <li>Проанализировать показатели <strong>S.M.A.R.T.</strong> (температуру, износ ячеек SSD, переназначенные/нестабильные сектора HDD).</li>
+                  <li>Выполнить проверку файловой системы на ошибки и при необходимости протестировать скорость чтения/записи.</li>
+                </ol>
+
+                <h4>Первичная диагностика периферии, клавиатуры/мыши и настройка монитора/принтера</h4>
+                <ul>
+                  <li><strong>Клавиатура и мышь:</strong> проверить питание/батарейки и чистоту сенсора → сменить USB-порт → проверить на другом ПК или в BIOS/UEFI → проверить раскладку и драйверы в ОС.</li>
+                  <li><strong>Настройка монитора и принтера:</strong> проверить кабели и драйверы → для монитора выставить родное разрешение и частоту обновления → для принтера выбрать устройство по умолчанию, формат бумаги и выполнить тестовую печать.</li>
+                  <li><strong>Неисправности монитора:</strong> чёрный экран (проверить питание, видеокабель и вход HDMI/DP), полосы/искажение цвета (контакт кабеля, драйвер или матрица), тусклый экран (настройки яркости или подсветка).</li>
+                  <li><strong>Аудио и веб-камеры:</strong> при отсутствии звука/микрофона проверить громкость, выбор устройства по умолчанию, баланс каналов и штекер; при чёрном экране веб-камеры — закрыть конкурирующие программы, разрешить доступ к камере в настройках приватности ОС/браузера, протереть объектив и проверить шторку.</li>
+                  <li><strong>Комплексный цикл ремонта:</strong> локализация неисправности → отключение питания → замена повреждённого кабеля/модуля или очистка → проверка всех режимов работы под нагрузкой.</li>
+                  <li><strong>Профилактическое обслуживание ПК:</strong> очистка радиаторов и вентиляторов от пыли, замена термопасты при нагреве, проверка креплений и очистка временных файлов ОС.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         РАЗДЕЛ 3: Операционные системы и программное обеспечение
+         ========================================================= -->
+    <section id="os" class="section container">
+      <div class="section-grid">
+        <div class="section-label">
+          <h2>Операционные системы и ПО</h2>
+        </div>
+
+        <div class="section-body">
+          <p class="task-note">
+            Сравнение современных ОС и файловых систем, подготовка к установке, BIOS/UEFI, установка Windows и виртуальной машины Ubuntu, подбор прикладного ПО.
+          </p>
+
+          <div class="details-list">
+            <details class="task-item">
+              <summary class="task-summary">Сравнительная таблица основных операционных систем и их системные требования</summary>
+              <div class="task-content">
+                <p class="task-note">Особенности популярных настольных ОС и минимальные аппаратные требования для их установки.</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ОС</th>
+                        <th>Разработчик</th>
+                        <th>Преимущества</th>
+                        <th>Особенности</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Windows</td>
+                        <td>Microsoft</td>
+                        <td>Широкая совместимость с программами и играми, понятный интерфейс, обилие драйверов</td>
+                        <td>Коммерческая система, для полной функциональности требуется лицензия</td>
+                      </tr>
+                      <tr>
+                        <td>macOS</td>
+                        <td>Apple</td>
+                        <td>Высокая оптимизация под железо Apple, стабильность, экосистема устройств</td>
+                        <td>Официально работает только на компьютерах Mac</td>
+                      </tr>
+                      <tr>
+                        <td>Linux</td>
+                        <td>Сообщество и организации</td>
+                        <td>Открытый исходный код, бесплатные дистрибутивы, гибкая настройка</td>
+                        <td>Часть коммерческого ПО и игр требует аналогов или слоёв совместимости</td>
+                      </tr>
+                      <tr>
+                        <td>ChromeOS</td>
+                        <td>Google</td>
+                        <td>Быстрый запуск, простота, глубокая интеграция с облачными сервисами Google</td>
+                        <td>Ориентирована на Chromebook и работу в браузере</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Минимальные системные требования</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Система</th>
+                        <th>Процессор</th>
+                        <th>ОЗУ</th>
+                        <th>Накопитель и дополнительные условия</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Windows 11</td>
+                        <td>64-бит, от 2 ядер, от 1 ГГц</td>
+                        <td>От 4 ГБ</td>
+                        <td>64 ГБ места; UEFI, Secure Boot, модуль TPM 2.0, видеокарта DirectX 12</td>
+                      </tr>
+                      <tr>
+                        <td>Ubuntu Desktop 24.04 LTS</td>
+                        <td>2 ядра от 2 ГГц</td>
+                        <td>От 4 ГБ (рекомендуется 8 ГБ)</td>
+                        <td>Около 25 ГБ свободного места; дисплей от 1024×768</td>
+                      </tr>
+                      <tr>
+                        <td>Linux Mint 22.x</td>
+                        <td>64-разрядный CPU</td>
+                        <td>От 2 ГБ (рекомендуется от 4 ГБ)</td>
+                        <td>От 20 ГБ (лучше 100 ГБ); видеоадаптер с поддержкой графической среды</td>
+                      </tr>
+                      <tr>
+                        <td>macOS</td>
+                        <td>Поддерживаемый чип Apple Silicon или Intel</td>
+                        <td>Зависит от модели Mac</td>
+                        <td>Зависит от версии macOS и конкретной модели устройства Apple</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Схема основных функций операционной системы</summary>
+              <div class="task-content">
+                <p class="task-note">Семь ключевых подсистем, обеспечивающих взаимодействие аппаратуры, программ и пользователя.</p>
+                <div class="visual-box">
+                  <div class="scheme-grid">
+                    <div class="scheme-node">
+                      <strong>1. Управление процессами</strong>
+                      Создание и завершение процессов, планирование CPU, синхронизация и приоритеты
+                    </div>
+                    <div class="scheme-node">
+                      <strong>2. Управление памятью</strong>
+                      Выделение и освобождение ОЗУ, виртуальная память, защита адресного пространства
+                    </div>
+                    <div class="scheme-node">
+                      <strong>3. Управление файловой системой</strong>
+                      Создание и организация файлов/каталогов, права доступа, целостность данных
+                    </div>
+                    <div class="scheme-node">
+                      <strong>4. Устройства ввода-вывода</strong>
+                      Работа через драйверы, буферизация, кэширование и обработка прерываний
+                    </div>
+                    <div class="scheme-node">
+                      <strong>5. Обеспечение безопасности</strong>
+                      Аутентификация пользователей, разграничение прав, защита от угроз и аудит
+                    </div>
+                    <div class="scheme-node">
+                      <strong>6. Пользовательский интерфейс</strong>
+                      Графический интерфейс (GUI), командная строка (CLI), управление окнами
+                    </div>
+                    <div class="scheme-node">
+                      <strong>7. Сетевые функции</strong>
+                      Обмен данными по сети, стек протоколов, сетевые службы и маршрутизация
+                    </div>
+                  </div>
+                  <div class="visual-caption">Структурная схема основных функций операционной системы</div>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Подготовка ПК, способы установки ОС и создание загрузочной USB-флешки</summary>
+              <div class="task-content">
+                <p class="task-note">Сравнение методов установки ОС и пошаговое создание загрузочного носителя в Rufus.</p>
+
+                <h4>Сравнение способов установки ОС</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Способ</th>
+                        <th>Преимущества</th>
+                        <th>Недостатки</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>С USB-накопителя</td>
+                        <td>Быстро, удобно, поддерживается большинством современных ПК</td>
+                        <td>Необходимо заранее записать образ на флешку</td>
+                      </tr>
+                      <tr>
+                        <td>С DVD-диска</td>
+                        <td>Не нужна флешка при наличии оптического привода</td>
+                        <td>Низкая скорость; современные ноутбуки и ПК часто без привода</td>
+                      </tr>
+                      <tr>
+                        <td>По сети (PXE)</td>
+                        <td>Удобно для массового развёртывания в классах и офисах</td>
+                        <td>Требуется настроенный сетевой сервер</td>
+                      </tr>
+                      <tr>
+                        <td>Из работающей ОС</td>
+                        <td>Простой способ обновления текущей системы</td>
+                        <td>Не подходит для чистой установки при сбое загрузчика</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Подготовка ПК и запись загрузочной флешки</h4>
+                <ol>
+                  <li><strong>Подготовка компьютера:</strong> проверить характеристики железа и совместимость с ОС, сохранить личные файлы в облако или на внешний диск, подготовить лицензионный ключ, проверить питание и настройки BIOS/UEFI.</li>
+                  <li><strong>Подготовка флешки:</strong> взять USB-накопитель от 8 ГБ и скопировать с него все важные данные (они будут удалены).</li>
+                  <li><strong>Загрузка образа и программы:</strong> скачать официальный ISO-образ ОС и утилиту записи (например, Rufus) с официальных сайтов.</li>
+                  <li><strong>Запись носителя:</strong> выбрать флешку и ISO-файл в Rufus, указать схему разделов <strong>GPT</strong> (для UEFI) или <strong>MBR</strong> (для старого Legacy BIOS), нажать «Старт» и дождаться завершения, после чего безопасно извлечь накопитель.</li>
+                </ol>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Параметры BIOS/UEFI, структура разделов GPT и сравнение файловых систем</summary>
+              <div class="task-content">
+                <p class="task-note">Ключевые настройки прошивки перед установкой, разметка системного диска и выбор файловой системы.</p>
+
+                <h4>Основные параметры BIOS и UEFI</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Параметр</th>
+                        <th>Назначение</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Boot Priority / Boot Order</td>
+                        <td>Задаёт очерёдность устройств, с которых компьютер выполняет загрузку</td>
+                      </tr>
+                      <tr>
+                        <td>UEFI / Legacy (CSM)</td>
+                        <td>Переключает современный режим загрузки UEFI и режим совместимости со старым BIOS</td>
+                      </tr>
+                      <tr>
+                        <td>Secure Boot</td>
+                        <td>Проверяет цифровые подписи загрузчиков для защиты от вредоносного кода на старте</td>
+                      </tr>
+                      <tr>
+                        <td>TPM 2.0 (Intel PTT / AMD fTPM)</td>
+                        <td>Аппаратный/встроенный криптомодуль безопасности (обязателен для Windows 11)</td>
+                      </tr>
+                      <tr>
+                        <td>SATA Mode (AHCI / RAID)</td>
+                        <td>Определяет режим работы контроллера накопителей</td>
+                      </tr>
+                      <tr>
+                        <td>USB Boot / Fast Boot / Дата и время</td>
+                        <td>Разрешение загрузки с USB, ускорение инициализации и корректность системных часов для сертификатов</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Структура разделов диска GPT (Windows в режиме UEFI)</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Раздел</th>
+                        <th>Примерный размер</th>
+                        <th>Назначение</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>EFI System Partition (ESP)</td>
+                        <td>100–300 МБ</td>
+                        <td>Хранение файлов загрузчика UEFI</td>
+                      </tr>
+                      <tr>
+                        <td>MSR (Microsoft Reserved)</td>
+                        <td>16 МБ</td>
+                        <td>Служебный системный раздел Windows</td>
+                      </tr>
+                      <tr>
+                        <td>Основной раздел (C:)</td>
+                        <td>Остальное пространство (например, 150–300+ ГБ)</td>
+                        <td>Операционная система, программы и файлы пользователя</td>
+                      </tr>
+                      <tr>
+                        <td>Recovery</td>
+                        <td>500 МБ – 2 ГБ</td>
+                        <td>Среда восстановления операционной системы</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Сравнение файловых систем</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Файловая система</th>
+                        <th>Платформа</th>
+                        <th>Преимущества</th>
+                        <th>Ограничения</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>NTFS</td>
+                        <td>Windows</td>
+                        <td>Журналирование, права доступа, поддержка больших файлов</td>
+                        <td>В других ОС запись может требовать дополнительных драйверов</td>
+                      </tr>
+                      <tr>
+                        <td>FAT32</td>
+                        <td>Флешки и совместимые устройства</td>
+                        <td>Поддерживается практически любыми устройствами и ОС</td>
+                        <td>Максимальный размер одного файла — не более 4 ГБ</td>
+                      </tr>
+                      <tr>
+                        <td>exFAT</td>
+                        <td>Внешние диски и флешки</td>
+                        <td>Нет лимита в 4 ГБ на файл, удобен для обмена между Windows и macOS</td>
+                        <td>Отсутствует полноценное журналирование как в NTFS</td>
+                      </tr>
+                      <tr>
+                        <td>ext4</td>
+                        <td>Linux</td>
+                        <td>Высокая надёжность и производительность, журналирование</td>
+                        <td>Не поддерживается в Windows без сторонних утилит</td>
+                      </tr>
+                      <tr>
+                        <td>APFS</td>
+                        <td>macOS</td>
+                        <td>Оптимизирована для SSD, поддерживает снимки (snapshots) и шифрование</td>
+                        <td>Предназначена для экосистемы Apple</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Пошаговая установка Windows, первичная настройка, драйверы и учётные записи</summary>
+              <div class="task-content">
+                <p class="task-note">Полный цикл развёртывания Windows на компьютере: от загрузки с флешки до настройки безопасности.</p>
+                <ol>
+                  <li><strong>Запуск установщика:</strong> подключить загрузочную флешку, открыть Boot Menu (F12, F11, F8, Esc или Del) и выбрать носитель в режиме UEFI.</li>
+                  <li><strong>Параметры и выбор раздела:</strong> выбрать язык, ввести ключ продукта, принять лицензию, выбрать «Выборочная: только установка Windows» и указать целевой накопитель (предварительно сделав резервную копию важных данных).</li>
+                  <li><strong>Завершение установки:</strong> после перезагрузки извлечь флешку, выполнить начальную настройку региона, сети и параметров конфиденциальности.</li>
+                  <li><strong>Обновления и обязательные драйверы:</strong> установить обновления Windows, затем драйверы <strong>чипсета (Chipset)</strong>, <strong>видеокарты (GPU)</strong>, <strong>сети (Ethernet/Wi-Fi)</strong>, <strong>аудио</strong>, контроллеров хранения и Bluetooth с официальных сайтов.</li>
+                  <li><strong>Создание учётной записи:</strong> в параметрах учётных записей создать отдельного пользователя с надёжным паролем и PIN-кодом; для повседневной работы использовать <strong>стандартную учётную запись</strong>, а права администратора применять только при настройке системы.</li>
+                </ol>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Практическая работа: установка Ubuntu 24.04 LTS в виртуальной машине Oracle VM VirtualBox</summary>
+              <div class="task-content">
+                <p class="task-note">Сравнение Ubuntu и Linux Mint, а также пошаговый отчёт об установке Ubuntu 24.04 LTS в VirtualBox.</p>
+
+                <h4>Сравнение дистрибутивов Ubuntu и Linux Mint</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Критерий</th>
+                        <th>Ubuntu</th>
+                        <th>Linux Mint</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>База и окружение</td>
+                        <td>Основан на Debian; стандартная среда рабочего стола — GNOME</td>
+                        <td>Основан на Ubuntu LTS (и версия LMDE на Debian); основная среда — Cinnamon</td>
+                      </tr>
+                      <tr>
+                        <td>Удобство освоения</td>
+                        <td>Универсальный интерфейс, обширная документация и сообщество</td>
+                        <td>Классическая компоновка панели задач, привычная пользователям Windows</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Этапы установки Ubuntu 24.04 LTS в VirtualBox</h4>
+                <ol>
+                  <li><strong>Подготовка дистрибутивов:</strong> скачать и установить <strong>Oracle VM VirtualBox</strong> (<code>virtualbox.org</code>), а также загрузить официальный ISO-образ <strong>Ubuntu 24.04 LTS</strong> (<code>ubuntu.com/download/desktop</code>).</li>
+                  <li><strong>Создание виртуальной машины:</strong> нажать «Создать», задать имя <code>Ubuntu 24.04</code>, выбрать тип <em>Linux</em> и версию <em>Ubuntu (64-bit)</em>.</li>
+                  <li><strong>Выделение ресурсов:</strong> назначить <strong>4096 МБ ОЗУ</strong> и <strong>2 процессорных ядра</strong>.</li>
+                  <li><strong>Виртуальный диск:</strong> создать динамический виртуальный жёсткий диск объёмом <strong>30 ГБ</strong>.</li>
+                  <li><strong>Подключение образа и установка:</strong> указать скачанный ISO-файл Ubuntu в настройках ВМ, запустить машину, выбрать русский язык и раскладку, выполнить установку и создать учётную запись пользователя.</li>
+                  <li><strong>Завершение:</strong> перезагрузить виртуальную машину, при необходимости отмонтировать ISO-образ и войти на рабочий стол Ubuntu.</li>
+                </ol>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Прикладное ПО: офисные пакеты, PDF, видеоконференции, аудио/видео и устранение сбоев</summary>
+              <div class="task-content">
+                <p class="task-note">Обзор программ для повседневных задач, алгоритм установки офисного пакета и таблица устранения ошибок.</p>
+
+                <h4>Сравнение программ по категориям</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Категория</th>
+                        <th>Примеры программ</th>
+                        <th>Особенности и назначение</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Работа с PDF</td>
+                        <td>Adobe Acrobat Reader, Foxit PDF Reader, PDF-XChange Editor, SumatraPDF, Microsoft Edge</td>
+                        <td>SumatraPDF и Edge — быстрый просмотр; Acrobat и Foxit — формы и комментарии; PDF-XChange — расширенное редактирование</td>
+                      </tr>
+                      <tr>
+                        <td>Видеоконференции</td>
+                        <td>Microsoft Teams, Zoom, Google Meet, Cisco Webex, Discord</td>
+                        <td>Онлайн-занятия, звонки, чат и демонстрация экрана (функционал зависит от тарифа и среды)</td>
+                      </tr>
+                      <tr>
+                        <td>Аудио и видео</td>
+                        <td>Audacity, Adobe Audition, FL Studio; DaVinci Resolve, Premiere Pro, Kdenlive; VLC, OBS Studio</td>
+                        <td>Запись и обработка звука, видеомонтаж, воспроизведение медиафайлов и захват экрана</td>
+                      </tr>
+                      <tr>
+                        <td>Рабочий набор разработчика</td>
+                        <td>Google Chrome, Visual Studio Code, Blender, 7-Zip, драйверы NVIDIA</td>
+                        <td>Тестирование сайтов, написание кода HTML/CSS/JS, 3D-моделирование и работа с архивами</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Типичные ошибки при установке ОС и программ</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Ошибка</th>
+                        <th>Причина</th>
+                        <th>Способ устранения</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Не загружается с флешки</td>
+                        <td>Неверный порядок загрузки или повреждённый носитель</td>
+                        <td>Настроить Boot Priority в UEFI/BIOS и перезаписать носитель официальным инструментом</td>
+                      </tr>
+                      <tr>
+                        <td>Не найден накопитель</td>
+                        <td>Требуется драйвер контроллера (VMD/RAID) или слабый контакт</td>
+                        <td>Проверить подключение диска и подгрузить официальный драйвер контроллера</td>
+                      </tr>
+                      <tr>
+                        <td>Повреждённый файл / ошибка доступа</td>
+                        <td>Неполная загрузка установщика или нехватка прав</td>
+                        <td>Перекачать файл с официального сайта и запустить от имени администратора</td>
+                      </tr>
+                      <tr>
+                        <td>Конфликт со старой версией / ошибка активации</td>
+                        <td>Остались файлы прошлой версии или нет связи с сервером активации</td>
+                        <td>Удалить старую версию штатно, перезагрузить ПК, проверить ключ, дату и интернет</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <p><strong>Восстановление сбоящего приложения:</strong> зафиксировать текст ошибки → перезапустить программу и ПК → проверить обновления ОС и свободное место → обновить или восстановить приложение штатным средством → при необходимости переустановить с официального сайта.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         РАЗДЕЛ 4: Информационная безопасность и защита данных
+         ========================================================= -->
+    <section id="security" class="section container">
+      <div class="section-grid">
+        <div class="section-label">
+          <h2>Информационная безопасность</h2>
+        </div>
+
+        <div class="section-body">
+          <p class="task-note">
+            Комплексная защита информации, антивирусные средства, лицензирование ПО, защита аккаунтов (МФА), резервное копирование по правилу 3–2–1 и восстановление данных.
+          </p>
+
+          <div class="details-list">
+            <details class="task-item">
+              <summary class="task-summary">Схема комплексной защиты информации и классификация угроз</summary>
+              <div class="task-content">
+                <p class="task-note">Шесть направлений защиты информации (конфиденциальность, целостность, доступность) и виды угроз.</p>
+
+                <div class="visual-box">
+                  <div class="scheme-grid">
+                    <div class="scheme-node">
+                      <strong>Техническая защита</strong>
+                      Антивирусы, межсетевые экраны, шифрование данных и контроль доступа
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Программная защита</strong>
+                      Своевременное обновление ОС/ПО, антивирусные базы и резервное копирование
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Сетевая защита</strong>
+                      Фаерволы, VPN, фильтрация трафика и защита от сетевых атак
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Организационная защита</strong>
+                      Регламенты доступа, политики безопасности и обучение пользователей
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Правовая защита</strong>
+                      Соблюдение законодательства, лицензионных соглашений и конфиденциальности
+                    </div>
+                    <div class="scheme-node">
+                      <strong>Физическая защита</strong>
+                      Охрана помещений, контроль доступа и защита техники от повреждений
+                    </div>
+                  </div>
+                  <div class="visual-caption">Схема основных направлений комплексной защиты информации</div>
+                </div>
+
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Категория угрозы</th>
+                        <th>Примеры</th>
+                        <th>Возможные последствия</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Вредоносное ПО</td>
+                        <td>Вирусы, трояны, шпионские программы, шифровальщики-вымогатели</td>
+                        <td>Кража, повреждение или блокировка файлов</td>
+                      </tr>
+                      <tr>
+                        <td>Сетевые угрозы и фишинг</td>
+                        <td>Поддельные сайты, перехват данных в открытом Wi-Fi</td>
+                        <td>Компрометация логинов, паролей и платёжных данных</td>
+                      </tr>
+                      <tr>
+                        <td>Социальная инженерия</td>
+                        <td>Обманные письма, звонки и сообщения от имени служб поддержки</td>
+                        <td>Добровольная передача кодов доступа злоумышленникам</td>
+                      </tr>
+                      <tr>
+                        <td>Угрозы учётным записям</td>
+                        <td>Слабые или одинаковые пароли на разных сервисах</td>
+                        <td>Несанкционированный вход в аккаунты</td>
+                      </tr>
+                      <tr>
+                        <td>Физические, внутренние и технические</td>
+                        <td>Отказ диска, случайное удаление, кража ноутбука, скачок напряжения</td>
+                        <td>Потеря доступа к оборудованию и несохранённым данным</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Антивирусная защита: функции, сравнение Microsoft Defender и Bitdefender, настройка</summary>
+              <div class="task-content">
+                <p class="task-note">Сравнительный анализ встроенного и стороннего антивирусов, алгоритм установки и рекомендуемые параметры.</p>
+
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Критерий</th>
+                        <th>Microsoft Defender</th>
+                        <th>Bitdefender Antivirus</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Тип решения</td>
+                        <td>Встроенный компонент безопасности Windows</td>
+                        <td>Сторонний антивирусный продукт (бесплатная и платные редакции)</td>
+                      </tr>
+                      <tr>
+                        <td>Защита и обновления</td>
+                        <td>Защита в реальном времени и обновления через Центр обновления Windows</td>
+                        <td>Собственный движок защиты в реальном времени и регулярное обновление баз</td>
+                      </tr>
+                      <tr>
+                        <td>Установка и стоимость</td>
+                        <td>Уже предустановлен в Windows, не требует отдельной покупки</td>
+                        <td>Требует установки; дополнительные модули зависят от подписки</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Ключевые функции и настройки антивируса</h4>
+                <ul>
+                  <li><strong>Постоянно включённые модули:</strong> защита в реальном времени, автоматическое обновление баз, веб-защита (антифишинг), проверка загрузок и защита от программ-вымогателей.</li>
+                  <li><strong>Карантин и исключения:</strong> подозрительные файлы изолируются в карантине; в исключения добавляются только проверенные и надёжные объекты.</li>
+                  <li><strong>Плановые проверки и журнал:</strong> регулярная быстрая проверка по расписанию, полная проверка по необходимости и контроль журнала событий.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Лицензионное и нелицензионное ПО: различия, активация и действия при выявлении пиратских копий</summary>
+              <div class="task-content">
+                <p class="task-note">Правовые и технические аспекты использования официального программного обеспечения и важность обновлений.</p>
+
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Критерий</th>
+                        <th>Лицензионное ПО</th>
+                        <th>Нелицензионное ПО</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Законность и источник</td>
+                        <td>Официальный сайт, магазин приложений; соблюдение условий правообладателя</td>
+                        <td>Нарушение авторских прав; сомнительные архивы, торренты и «активаторы»</td>
+                      </tr>
+                      <tr>
+                        <td>Безопасность</td>
+                        <td>Проверенный код, цифровая подпись, регулярные патчи уязвимостей</td>
+                        <td>Высокий риск троянов, майнеров и кражи паролей через взломанные файлы</td>
+                      </tr>
+                      <tr>
+                        <td>Стабильность и поддержка</td>
+                        <td>Официальные обновления и техническая поддержка разработчика</td>
+                        <td>Возможны сбои, отключение функций и отсутствие поддержки</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <ul>
+                  <li><strong>Установка и активация лицензионного ПО:</strong> скачать дистрибутив с официального сайта (проверив адрес и HTTPS), проверить антивирусом, установить, войти в учётную запись или ввести лицензионный ключ (не передавая его третьим лицам) и установить обновления.</li>
+                  <li><strong>Если обнаружено нелицензионное ПО:</strong> не запускать «активаторы» → сохранить личные документы → удалить нелицензионную программу штатными средствами ОС → выполнить полную проверку антивирусом → установить официальную версию или легальный бесплатный аналог.</li>
+                  <li><strong>Зачем регулярно обновлять ПО:</strong> закрытие критических уязвимостей, исправление ошибок, улучшение совместимости с новым оборудованием и повышение стабильности.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Защита учётных записей, настройка многофакторной аутентификации (МФА) и облачных хранилищ</summary>
+              <div class="task-content">
+                <p class="task-note">Практические меры защиты аккаунтов от взлома и правила безопасной облачной синхронизации.</p>
+                <ol>
+                  <li><strong>Надёжные пароли:</strong> использовать длинные уникальные пароли для каждого сервиса и хранить их в менеджере паролей.</li>
+                  <li><strong>Настройка многофакторной аутентификации (МФА):</strong> открыть раздел «Безопасность» в аккаунте → включить двухэтапную проверку → подключить приложение-аутентификатор или аппаратный ключ → подтвердить кодом и сохранить резервные коды восстановления в безопасном месте.</li>
+                  <li><strong>Безопасность в облаке:</strong> ограничивать права доступа по ссылкам (только для нужных людей), проверять список подключённых устройств, включать историю версий и помнить, что облачная синхронизация не заменяет отдельную резервную копию.</li>
+                  <li><strong>Гигиена на учебных ПК:</strong> не сохранять пароли в браузере на общих компьютерах, завершать сеансы после работы и регулярно очищать свои временные файлы с рабочего стола и папки «Загрузки».</li>
+                </ol>
+              </div>
+            </details>
+
+            <details class="task-item">
+              <summary class="task-summary">Резервное копирование (правило 3–2–1), сравнение носителей и восстановление данных и ОС</summary>
+              <div class="task-content">
+                <p class="task-note">Комплексная стратегия сохранности пользовательских данных и порядок действий при сбоях или потере файлов.</p>
+
+                <div class="callout">
+                  <strong>Правило резервного копирования 3–2–1:</strong> хранить не менее <strong>3</strong> копий важных данных, на <strong>2</strong> разных типах носителей, из которых минимум <strong>1</strong> копия находится отдельно от основного компьютера (например, на внешнем диске или в облаке).
+                </div>
+
+                <h4>Сравнение носителей и хранилищ для бэкапов</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Носитель / средство</th>
+                        <th>Преимущества</th>
+                        <th>Недостатки и применение</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Внешний HDD</td>
+                        <td>Большой объём при невысокой стоимости</td>
+                        <td>Чувствителен к ударам; подходит для крупных архивов</td>
+                      </tr>
+                      <tr>
+                        <td>Внешний SSD</td>
+                        <td>Высокая скорость передачи и устойчивость к встряске</td>
+                        <td>Дороже HDD; удобен для регулярного копирования проектов</td>
+                      </tr>
+                      <tr>
+                        <td>USB-флешка</td>
+                        <td>Компактность и простота</td>
+                        <td>Легко потерять; подходит только для оперативного переноса, но не как единственная копия</td>
+                      </tr>
+                      <tr>
+                        <td>Облако и NAS (OneDrive, Veeam, Macrium Reflect, История файлов Windows)</td>
+                        <td>Автоматизация по расписанию, история версий и создание образов системы</td>
+                        <td>Зависимость от сети или настройки; обеспечивает регулярное восстановление файлов и ОС</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h4>Восстановление данных и операционной системы</h4>
+                <ol>
+                  <li><strong>При случайном удалении или порче файла:</strong> сразу прекратить запись новых данных на диск (не форматировать носитель) → проверить Корзину и историю версий → восстановить из резервной копии в отдельную папку → при необходимости использовать специализированные утилиты или обратиться в сервис.</li>
+                  <li><strong>При сбое операционной системы:</strong> сохранить личные файлы → использовать точку восстановления Windows или среду восстановления (WinRE / установочный носитель → «Восстановление при загрузке» или восстановление из образа системы) → после запуска проверить целостность файлов и обновить систему.</li>
+                </ol>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p id="emptyTasksMsg" class="empty-tasks-msg container" style="display: none;">
+      По вашему запросу ничего не найдено. Попробуйте изменить ключевое слово или выбрать другой раздел.
+    </p>
+  </main>
+
+  <!-- Подвал -->
+  <footer id="contacts" class="site-footer container">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-name" id="footerName">Талғат Мирас</p>
+        <p class="footer-note">Личное портфолио · Сделано с вниманием к деталям</p>
+      </div>
+      <div class="footer-links">
+        <p class="footer-name">Wed-2-135</p>
+        <p class="footer-name">Сайт является учебным проектом. 2026</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Figma — Портфолио</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <style>
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .works-top-heading {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .models-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .model-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 20px;
+    }
+
+    .model-block-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .views-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.view-item {
+  flex: 1 1 calc(33.333% - 10px);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.view-item img {
+  width: 100%;
+  height: 600px; /* поменяйте это значение, если нужна другая высота */
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .view-item {
+    flex: 1 1 calc(50% - 7px);
+    min-width: 0;
+    max-width: none;
+  }
+
+  .view-item img {
+    height: 130px;
+  }
+}
+
+    /* Описание модели снизу */
+    .model-desc {
+      width: 100%;
+      margin: 18px auto 0;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+
+    .model-desc h3 {
+      font-size: 1.02rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .model-desc p,
+    .model-desc ul,
+    .model-desc ol {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    .model-desc ul,
+    .model-desc ol {
+      padding-left: 20px;
+    }
+
+    .model-desc li {
+      margin-bottom: 5px;
+    }
+
+    .model-desc strong {
+      color: var(--text);
+    }
+
+   model-viewer {
+  width: 100%;
+  height: 640px;
+  min-height: 250px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 16px auto 0;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  model-viewer {
+    height: 130px;
+    min-height: 130px;
+  }
+}
+    /* Внутри <style> на этой странице — уменьшаем разрыв между верхней карточкой и секцией моделей */
+.hero {
+  padding: 36px 24px 28px;
+}
+
+.section {
+  padding: 28px 24px 64px;
+}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="home-1.html" class="brand" id="brandLogo">Т.М.</a>
+
+      <nav class="nav" id="mainNav" aria-label="Основная навигация">
+        <a href="index.html" class="nav-link">Главная</a>
+        <a href="exercise-1.html" class="nav-link">Word 2010</a>
+        <a href="blender-3D.html" class="nav-link">Blender-3D</a>
+        <a href="figma-1.html" class="nav-link active">Figma</a>
+        <a href="uxui-1.html" class="nav-link">UX/UI/Html/CSS</a>
+        <a href="baza-1.html" class="nav-link">База данных</a>
+    </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Переключить тему">
+          Тема
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-content">
+        <h1 class="author-name">Прототипы в Figma</h1>
+        <p class="author-role">Практику и освоение Figma.</p>
+
+        <div class="quick-nav">
+          <a href="#model-1" class="btn btn-primary">Сайт туристического агентства</a>
+          <a href="#model-2" class="btn btn-secondary">Сайт онлайн-обучения</a>
+          <a href="#model-3" class="btn btn-secondary">Приложение для студентов колледжа</a>
+          <a href="home-1.html" class="btn btn-secondary">← На главную</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="works" class="section container">
+      <h2 class="works-top-heading">Высокодетализированных прототипы</h2>
+
+      <div class="models-stack">
+        <!-- 3D-модель 1 -->
+        <div id="model-1" class="model-block">
+          <h3 class="model-block-title">QazaqTour Сайт туристического агентства</h3>
+
+          <!-- 3 вида в ряд -->
+          <div class="views-row">
+            <div class="view-item">
+              <img src="images/sat1.png" alt="" />
+              <div class="view-label"></div>
+            </div>
+            <div class="view-item">
+              <img src="images/sat2.png" alt="" />
+              <div class="view-label"></div>
+            </div>
+            <div class="view-item">
+              <img src="images/sat3.png" alt="" />
+              <div class="view-label"></div>
+            </div>
+          </div>
+
+          <!-- Описание модели снизу -->
+          <div class="model-desc">
+            <h3>Описание</h3>
+            <p><strong>Краткое описание его назначение:</strong>QazaqTour сайт турагентства для путешествий по Казахстану: знакомит с локациями, помогает выбрать маршрут по датам и бюджету и оформить заявку с любого устройства.</p>
+            <p>
+  <strong>Ссылка на прототип:</strong>
+  <a href="https://www.figma.com/proto/3jt04k22unpbgjxCKBrnjA/%D1%81%D0%B0%D0%B9%D1%82-%D1%82%D1%83%D1%80%D0%B5%D1%81%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE-%D0%B0%D0%B3%D0%B5%D0%BD%D1%82%D1%81%D1%82%D0%B2%D0%BE?node-id=14-33&t=dKRfmZav6t0U9fK3-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=14%3A33&show-proto-sidebar=1" target="_blank" rel="noopener noreferrer">
+    Открыть прототип в Figma
+  </a>
+</p>
+        </div>
+
+        <!-- 3D-модель 2 -->
+        <div id="model-2" class="model-block">
+          <h3 class="model-block-title">UpCourse Сайт онлайн-обучения</h3>
+
+          <!-- 3 вида в ряд -->
+          <div class="views-row">
+            <div class="view-item">
+              <img src="images/pop1.png" alt="" />
+              <div class="view-label"></div>
+            </div>
+          </div>
+
+          <!-- Описание модели снизу -->
+          <!-- Описание модели снизу -->
+<div class="model-desc">
+            <h3>Описание</h3>
+            <p><strong>Краткое описание его назначение:</strong>UpCourse это онлайн-платформа для обучения дизайну и программированию, которая объединяет выбор курсов, учебный плеер, трекер прогресса и итоговое тестирование.</p>
+            <p>
+  <strong>Ссылка на прототип:</strong>
+  <a href="https://www.figma.com/proto/Hb1rQbLOspUqwFPVNdKsOE/Untitled?node-id=1-12&p=f&t=yzg5v8tmLfsXgRmC-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1" target="_blank" rel="noopener noreferrer">
+    Открыть прототип в Figma
+  </a>
+</p>
+        </div>
+        </div>
+
+        <!-- 3D-модель 3 -->
+        <div id="model-3" class="model-block">
+          <h3 class="model-block-title">StudyBoard Приложение для студентов колледжа</h3>
+
+          <!-- 3 вида в ряд -->
+          <div class="views-row">
+            <div class="view-item">
+              <img src="images/foto1.png" alt="" />
+              <div class="view-label"></div>
+            </div>
+            <div class="view-item">
+              <img src="images/foto2.png" alt="" />
+              <div class="view-label"></div>
+            </div>
+            <div class="view-item">
+              <img src="images/foto3.png" alt="" />
+              <div class="view-label"></div>
+            </div>
+          </div>
+          <!-- Описание модели снизу -->
+<div class="model-desc">
+            <h3>Описание</h3>
+            <p><strong>Краткое описание его назначение:</strong>StudyBoard мобильное приложение (личный кабинет студента) для организации учебы, которое объединяет расписание, календарь, контроль дедлайнов по домашним заданиям, уведомления и профиль.</p>
+            <p>
+  <strong>Ссылка на прототип:</strong>
+  <a href="https://www.figma.com/proto/m8QBUTqvkkJLmmrPgXvEli/Untitled?node-id=9-2&t=mO44WeAxvaEpyCX4-1" target="_blank" rel="noopener noreferrer">
+    Открыть прототип в Figma
+  </a>
+</p>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contacts" class="site-footer container">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-name" id="footerName">Талғат Мирас</p>
+        <p class="footer-note">Личное портфолио · Сделано с вниманием к деталям</p>
+      </div>
+      <div class="footer-links">
+        <p class="footer-name">Wed-2-135</p>
+        <p class="footer-name">Сайт является учебным проектом. 2026</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+/* Переменные светлой темы по умолчанию */
+:root {
+  --bg: #f6f8f8;
+  --surface: #fff;
+  --text: #131818;
+  --muted: #5c6868;
+  --border: #dfe6e6;
+  --accent-text: #fff;
+  --accent: #0d9488;
+  --accent-soft: rgba(13, 148, 136, .09);
+  --grid: rgba(19, 24, 24, .035);
+  --tag: #f0f5f5;
+  --r: 14px; /* базовое скругление карточек */
+  --t: .25s ease; /* длительность плавных переходов */
+}
+
+/* Переопределение цветов при включении тёмной темы (data-theme="dark" на <html>) */
+[data-theme="dark"] {
+  --bg: #0d1112;
+  --surface: #151b1c;
+  --text: #f1f5f5;
+  --muted: #93a1a1;
+  --border: #242e30;
+  --accent-text: #071312;
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45, 212, 191, .12);
+  --grid: rgba(241, 245, 245, .03);
+  --tag: #1c2426;
+}
+
+/* Сброс внешних и внутренних отступов и единый расчёт размеров элементов */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* Плавная прокрутка при переходе по якорным ссылкам (#about, #sections и др.) */
+html { scroll-behavior: smooth; }
+
+/* Базовые стили страницы: шрифт, сетка на фоне и плавная смена темы */
+body {
+  font: 400 16px/1.6 'Inter', sans-serif;
+  color: var(--text);
+  background:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px) var(--bg);
+  background-size: 32px 32px;
+  transition: background-color var(--t), color var(--t);
+}
+
+/* Ограничение максимальной ширины контента и центрирование */
+.container { max-width: 1080px; margin: 0 auto; }
+
+/* Липкая шапка с размытием фона */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Внутренний ряд шапки: логотип слева, меню и кнопки справа */
+.header-inner {
+  height: 68px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+
+/* Общие стили рамки и фона для логотипа и кнопки темы */
+.brand, .icon-btn {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  transition: border-color var(--t), color var(--t);
+}
+
+/* Логотип моноширинным шрифтом */
+.brand {
+  font: 500 .95rem 'JetBrains Mono', monospace;
+  color: var(--accent); text-decoration: none; padding: 6px 10px;
+}
+
+/* Навигация и блок действий в шапке */
+.nav, .header-actions { display: flex; align-items: center; }
+.nav { gap: 28px; }
+.header-actions { gap: 8px; }
+
+/* Пункты навигационного меню */
+.nav-link {
+  position: relative; text-decoration: none; color: var(--muted);
+  font-size: .9rem; padding: 4px 0; transition: color var(--t);
+}
+
+.nav-link:hover, .nav-link.active { color: var(--text); }
+/* Подчёркивание активного пункта меню */
+.nav-link.active::after {
+  content: ""; position: absolute; inset: auto 0 -2px; height: 2px; background: var(--accent);
+}
+
+/* Кнопка переключения темы */
+.icon-btn { color: var(--text); font: .82rem inherit; padding: 6px 12px; cursor: pointer; }
+.brand:hover, .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Главный приветственный блок (Hero) */
+.hero {
+  position: relative; padding: 72px 24px 84px;
+  border-bottom: 1px solid var(--border); overflow: hidden;
+}
+
+/* Мягкое акцентное свечение в правом верхнем углу Hero */
+.hero::before {
+  content: ""; position: absolute; top: -120px; right: -80px; width: 440px; height: 440px;
+  border-radius: 50%; background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Сетка Hero: основная карточка шире, блок с аватаром уже */
+.hero-grid { position: relative; display: grid; grid-template-columns: 1.45fr .65fr; gap: 16px; }
+
+/* Общее оформление карточек и панелей */
+.hero-content, .section-body, .avatar-side-card, .section-label, .footer-inner {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+}
+
+.hero-content { padding: 36px; }
+.section-body { padding: 32px; }
+
+/* Заголовок с именем автора */
+.author-name {
+  font-size: clamp(2.1rem, 4.2vw, 3.25rem); font-weight: 600;
+  letter-spacing: -.035em; line-height: 1.1; margin-bottom: 12px;
+}
+
+.author-role { font-size: clamp(1.02rem, 1.7vw, 1.2rem); color: var(--muted); margin-bottom: 18px; }
+
+/* Плашка со специализацией и стеком */
+.hero-below-role {
+  display: flex; flex-direction: column; gap: 10px; max-width: 440px;
+  padding: 16px 18px; margin-bottom: 26px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 10px;
+}
+
+.id-meta { display: flex; justify-content: space-between; gap: 12px; font-size: .85rem; }
+.meta-key { color: var(--muted); }
+.meta-val { font-weight: 500; text-align: right; }
+
+/* Кнопки действий в Hero */
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.btn {
+  display: inline-flex; align-items: center; padding: 11px 20px; border-radius: 10px;
+  font-size: .9rem; font-weight: 500; text-decoration: none; border: 1px solid transparent;
+  transition: transform var(--t), border-color var(--t), color var(--t);
+}
+
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--accent); color: var(--accent-text); }
+.btn-secondary { background: var(--bg); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Боковая карточка с аватаром */
+.avatar-side-card {
+  padding: 24px 20px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+}
+
+/* Квадратный контейнер изображения, которое обрезается по размеру без искажений */
+.avatar-box {
+  width: 300px; max-width: 100%; aspect-ratio: 1;
+  border-radius: 24px; border: 1px solid var(--border); overflow: hidden;
+}
+
+.avatar-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar-name { font-size: .98rem; font-weight: 600; }
+
+/* Секции страницы и двухколоночная сетка (заголовок слева + контент справа) */
+.section { padding: 72px 24px; border-bottom: 1px solid var(--border); }
+.section-grid { display: grid; grid-template-columns: 260px 1fr; gap: 36px; align-items: start; }
+/* Заголовок секции «прилипает» при прокрутке на десктопе */
+.section-label { position: sticky; top: 96px; padding: 20px; }
+.section-label h2 { font-size: 1.1rem; font-weight: 600; }
+
+.lead-text { font-size: 1.15rem; font-weight: 500; line-height: 1.55; margin-bottom: 16px; }
+.body-text { font-size: .96rem; color: var(--muted); margin-bottom: 24px; }
+
+/* Теги навыков */
+.skills-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.skill-tag {
+  font-size: .82rem; padding: 6px 12px; border-radius: 8px;
+  background: var(--tag); border: 1px solid var(--border);
+  transition: border-color var(--t), background-color var(--t), color var(--t);
+}
+
+.skill-tag:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* Карточки назначения портфолио и пункты списка разделов */
+.purpose-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+
+.minimal-box, .directory-item {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--r);
+  transition: transform var(--t), border-color var(--t), background-color var(--t);
+}
+
+.minimal-box { padding: 20px; }
+.minimal-box:hover { transform: translateY(-3px); border-color: var(--accent); }
+.minimal-box h3 { font-size: .95rem; font-weight: 600; margin-bottom: 8px; }
+.minimal-box p, .dir-sub, .footer-note { font-size: .86rem; color: var(--muted); }
+
+/* Список разделов сайта */
+.directory-list { display: flex; flex-direction: column; gap: 12px; }
+
+.directory-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 20px; text-decoration: none; color: inherit;
+}
+
+.directory-item:hover { transform: translateX(4px); border-color: var(--accent); background: var(--accent-soft); }
+.dir-left { display: flex; align-items: baseline; gap: 20px; }
+.dir-index { font: 500 .82rem 'JetBrains Mono', monospace; color: var(--accent); }
+.dir-title { font-size: 1.02rem; font-weight: 500; margin-bottom: 4px; }
+.dir-arrow { color: var(--muted); transition: transform var(--t), color var(--t); }
+.directory-item:hover .dir-arrow { transform: translateX(4px); color: var(--accent); }
+
+/* Подвал страницы */
+.site-footer { padding: 48px 24px; }
+.footer-inner {
+  padding: 24px 28px; display: flex; justify-content: space-between;
+  align-items: center; flex-wrap: wrap; gap: 16px;
+}
+.footer-name { font-weight: 600; font-size: .95rem; }
+.footer-links { display: flex; gap: 24px; }
+
+/* Адаптация под планшеты и узкие экраны */
+@media (max-width: 860px) {
+  .hero-grid, .section-grid, .purpose-cards { grid-template-columns: 1fr; }
+  .section-label { position: static; }
+}
+
+@media (max-width: 680px) {
+  .hero-content, .section-body { padding: 22px; }
+  .avatar-box { width: 140px; }
+  .nav { gap: 12px; flex-wrap: wrap; }
+}
+/* Жёсткая высота 800px с защитой от перебивания и сжатия */
+model-viewer {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 800px !important;
+  min-height: 800px;
+  max-height: none;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 16px auto 0;
+}

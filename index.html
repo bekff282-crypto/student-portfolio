@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!-- Корневой тег документа; lang="ru" указывает браузеру и поисковикам русский язык -->
+<html lang="ru">
+<head>
+  <!-- Кодировка символов UTF-8, чтобы корректно отображались кириллица и спецсимволы -->
+  <meta charset="UTF-8" />
+  <!-- Настройка масштаба для корректного отображения на телефонах и планшетах -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Заголовок страницы во вкладке браузера -->
+  <title>Портфолио — Главная страница</title>
+  <!-- Предварительное подключение к серверам Google Fonts для ускорения загрузки шрифтов -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Подключение шрифтов Inter (основной текст) и JetBrains Mono (моноширинный) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Подключение внешнего файла стилей CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+
+</head>
+<body>
+  <!-- Шапка и навигационное меню: верхняя панель с логотипом, ссылками и кнопкой темы -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- Логотип / инициалы, ведёт наверх страницы (#top) -->
+      <a href="#top" class="brand" id="brandLogo">Т.М.</a>
+
+      <!-- Основное навигационное меню с якорными ссылками по разделам страницы -->
+      <nav class="nav" id="mainNav" aria-label="Основная навигация">
+        <a href="#welcome" class="nav-link active">Главная</a>
+        <a href="#about" class="nav-link">О себе</a>
+        <a href="#purpose" class="nav-link">О портфолио</a>
+        <a href="#sections" class="nav-link">Разделы</a>
+        <a href="exercise-1.html" class="nav-link">Задания</a>
+      </nav>
+
+      <!-- Блок кнопок в правой части шапки -->
+      <div class="header-actions">
+        <!-- Кнопка переключения светлой и тёмной темы (работает через script.js и CSS-переменные) -->
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Переключить тему">
+          Тема
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основное содержимое страницы -->
+  <main id="top">
+    <!-- Приветственный блок (Hero): имя, группа, специализация, стек, кнопки и аватар -->
+    <section id="welcome" class="hero container">
+      <div class="hero-grid">
+        <!-- Левая карточка с информацией и кнопками -->
+        <div class="hero-content">
+          <!-- Главный заголовок страницы с ФИО автора -->
+          <h1 class="author-name" id="authorName">Талғат Мирас</h1>
+          <!-- Группа и курс -->
+          <p class="author-role" id="authorRole">Wed-2-1-135 2 курс</p>
+
+          <!-- Информационный блок со специализацией и стеком технологий -->
+          <div class="hero-below-role">
+            <div class="id-meta">
+              <span class="meta-key">Специализация</span>
+              <span class="meta-val" id="cardSpec">Web &amp; UI Engineering</span>
+            </div>
+            <div class="id-meta">
+              <span class="meta-key">Стек</span>
+              <span class="meta-val">HTML · CSS · JavaScript</span>
+            </div>
+          </div>
+
+          <!-- Кнопки быстрого перехода к разделам -->
+          <div class="hero-cta">
+            <a href="#sections" class="btn btn-primary">Смотреть разделы</a>
+            <a href="#about" class="btn btn-secondary">Узнать подробнее</a>
+          </div>
+        </div>
+
+        <!-- Боковой блок с фотографией / аватаром автора -->
+        <aside class="avatar-side-card" aria-label="Аватар автора">
+          <div class="avatar-box"><img src="images/gigi.jpg" alt="Талғат Мирас" /></div>
+          <div class="avatar-caption">
+            <span class="avatar-name">Талғат Мирас</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Секция «О себе и специальности»: описание опыта, подхода и список навыков -->
+    <section id="about" class="section container">
+      <div class="section-grid">
+        <!-- Закрепляемая боковая плашка с названием раздела -->
+        <div class="section-label">
+          <h2>О себе и специальности</h2>
+        </div>
+
+        <!-- Основной текст раздела и теги навыков -->
+        <div class="section-body">
+          <p class="lead-text" id="aboutLead">
+            Я студент 2-го курса ПТК (специальность Web-2-1-135). Занимаюсь созданием сайтов и макетов, умею делать 3D-модели в Blender, но в написании кода пока еще новичок. Выйграл 1 этап в хакатонге 1 место взяли.</p>
+          <p class="body-text" id="aboutDesc">
+            Моя специальность объединяет фронтенд-разработку и проектирование пользовательского опыта. В работе придерживаюсь принципа «ничего лишнего»: каждый элемент на странице должен решать конкретную задачу и оставаться доступным на любом устройстве.
+          </p>
+
+          <!-- Список навыков в виде тегов -->
+          <div class="skills-list">
+            <span class="skill-tag">Семантический HTML5</span>
+            <span class="skill-tag">Адаптивный CSS / Grid / Flexbox</span>
+            <span class="skill-tag">JavaScript (ES6+)</span>
+            <span class="skill-tag">UI/UX Прототипирование</span>
+            <span class="skill-tag">Веб-доступность (a11y)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секция «Назначение портфолио»: цель сайта и карточки для разной аудитории -->
+    <section id="purpose" class="section container">
+      <div class="section-grid">
+        <div class="section-label">
+          <h2>Назначение портфолио</h2>
+        </div>
+
+        <div class="section-body">
+          <p class="lead-text">
+            Этот сайт был создан для того, чтобы, насколько я понял, показать профессию веб-дизайнера: какие у меня есть навыки в коде и дизайне, и смогу ли я дальше развиваться и работать в этой сфере.
+          </p>
+
+          <!-- Три карточки с пользой портфолио для разных групп людей -->
+          <div class="purpose-cards">
+            <article class="minimal-box">
+              <h3>Для работодателей и HR</h3>
+              <p>Оценка моих базовых навыков вёрстки, понимания структуры кода и потенциала для роста в веб-разработке.</p>
+            </article>
+            <article class="minimal-box">
+              <h3>Для заказчиков</h3>
+              <p>Примеры моих дизайн-макетов сайтов, 3D-моделей в Blender и прямые контакты для обсуждения простых проектов.</p>
+            </article>
+            <article class="minimal-box">
+              <h3>Для одногруппников и коллег</h3>
+              <p>Мой путь обучения в ПТК, обмен опытом в веб-дизайне, 3D-графике и совместные учебные идеи.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Навигационный обзор разделов сайта: отображается как обычный текст без перехода по клику -->
+    <section id="sections" class="section container">
+      <div class="section-grid">
+        <div class="section-label">
+          <h2>Содержание сайта</h2>
+        </div>
+
+        <div class="section-body">
+          <!-- Список карточек с порядковым номером и описанием (не ссылки) -->
+          <div class="directory-list">
+            <div class="directory-item">
+              <div class="dir-left">
+                <span class="dir-index">01</span>
+                <div>
+                  <h3 class="dir-title">Резюме и навыки</h3>
+                  <p class="dir-sub">Образование, ключевые компетенции и стек технологий</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="directory-item">
+              <div class="dir-left">
+                <span class="dir-index">02</span>
+                <div>
+                  <h3 class="dir-title">Мой работы за 1 семестр</h3>
+                  <p class="dir-sub">Word 2010, Figma, Blender 3d, Html, Css, JavaScript</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="directory-item">
+              <div class="dir-left">
+                <span class="dir-index">03</span>
+                <div>
+                  <h3 class="dir-title">Процесс работы</h3>
+                  <p class="dir-sub">От идеи и прототипа до чистой продакшн-реализации</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="directory-item">
+              <div class="dir-left">
+                <span class="dir-index">04</span>
+                <div>
+                  <h3 class="dir-title">Содержание сайта</h3>
+                  <p class="dir-sub">Структура сайта его, Html, Css, JavaScript</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Подвал сайта: имя автора, пометка о портфолио, группа и год учебного проекта -->
+  <footer id="contacts" class="site-footer container">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-name" id="footerName">Талғат Мирас</p>
+        <p class="footer-note">Личное портфолио · Сделано с вниманием к деталям</p>
+      </div>
+      <div class="footer-links">
+        <p class="footer-name" id="footerName">Wed-2-135</p>
+        <p class="footer-name" id="footerName">Сайт является учебным проектом.2026</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Подключение внешнего JavaScript-файла в конце body, чтобы DOM-элементы уже существовали -->
+  <script src="js/script.js"></script>
+</body>
+</html>
